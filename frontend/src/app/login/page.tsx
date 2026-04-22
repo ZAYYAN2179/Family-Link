@@ -1,12 +1,15 @@
 // frontend/src/app/login/page.tsx
 'use client';
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import api from '@/lib/api';
 import Cookies from 'js-cookie';
 
 export default function LoginPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectTo = searchParams.get('redirect') || '/dashboard';
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -20,7 +23,7 @@ export default function LoginPage() {
       const res = await api.post('/auth/login', { email, password });
       Cookies.set('token', res.data.access_token, { expires: 7 });
       Cookies.set('user', JSON.stringify(res.data.user), { expires: 7 });
-      router.push('/dashboard');
+      router.push(redirectTo); // redirect ke halaman yang dituju
     } catch {
       setError('Email atau password salah');
     } finally {
